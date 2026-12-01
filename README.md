@@ -10,11 +10,12 @@ Konfigurasi EFI OpenCore dan panduan *post-install* untuk **HP EliteBook 830 G8*
 | --- | --- |
 | **Laptop** | HP EliteBook 830 G8 |
 | **Prosesor (CPU)** | Intel Core i5-1145G7 (Tiger Lake-LP, 4 Core / 8 Thread, hingga 4.4 GHz) |
-| **Grafis (iGPU)** | Intel Iris Xe Graphics (`8086:9A49`, 80 EU, 1536 MB VRAM) |
-| **Layar** | 13.3" FHD IPS 1920×1080 @ 60 Hz (eDP) |
+| **Grafis (iGPU)** | Intel Iris Xe Graphics (`8086:9A49`, 80 EU, 1536 MB VRAM, Metal 2) |
+| **Layar** | 13.3" FHD IPS 1920×1080 @ 60 Hz (eDP, 30-Bit Color) |
 | **Audio** | Realtek ALC285 (`layout-id = 21`) + Intel Smart Sound DSP (`8086:A0C8` 4-Mic PDM Array) |
 | **Wi-Fi & Bluetooth** | Intel Wi-Fi 6 AX201 CNVi (`8086:A0F0` / `8087:0026`) |
 | **Kamera (Webcam)** | HP HD Camera + IR (`04F2:B6BF`, Chicony UVC 1.50) |
+| **Sensor Sidik Jari** | Synaptics Prometheus Match-in-Sensor (`06CB:00DF`) |
 | **SSD NVMe** | KIOXIA KXG6AZNV256G 256 GB PCIe Gen3 x4 (TRIM Aktif) |
 | **Port** | 2× Thunderbolt 4 / USB4 Type-C, 2× USB-A 3.2 Gen 1, 1× HDMI 2.0, Jack Audio Kombo 3.5 mm |
 | **SMBIOS** | `MacBookPro16,2` |
@@ -23,10 +24,11 @@ Konfigurasi EFI OpenCore dan panduan *post-install* untuk **HP EliteBook 830 G8*
 
 ## Fitur yang Berfungsi
 
-- **Akselerasi Grafis Penuh (Metal, OpenGL & OpenCL)**: QE/CI berjalan mulus menggunakan [`WhateverXe 0.8.7`](https://github.com/b00t0x/WhateverXe) + [`WhateverXe-Graphics 0.4.6`](https://github.com/b00t0x/WhateverXe-Graphics) + [`AMFIAnchor 0.1.2`](https://github.com/b00t0x/AMFIAnchor).
+- **Akselerasi Grafis Penuh (Metal 2, OpenGL & OpenCL)**: QE/CI berjalan mulus menggunakan [`WhateverXe 0.8.7`](https://github.com/b00t0x/WhateverXe) + [`WhateverXe-Graphics 0.4.6`](https://github.com/b00t0x/WhateverXe-Graphics) + [`AMFIAnchor 0.1.2`](https://github.com/b00t0x/AMFIAnchor).
 - **Hardware Video Decoding (H.264 & HEVC)**: Pemutaran video 1080p60 lancar melalui `AppleIntelTGLGraphicsVADriver.bundle`.
 - **Speaker Internal & Jack Headset 3.5 mm**: Output stereo bersih tanpa duplikasi perangkat + *auto-switch* ke headphone/mic melalui `AppleALC` (`layout-id = 21`).
 - **Mikrofon Internal (4-Mic Array)**: Berfungsi jernih melalui [`TGLDmic 0.5.0`](https://github.com/labrouss/TGLDmic) (firmware Intel Smart Sound Technology SOF DSP + *plug-in* Core Audio HAL).
+- **Sensor Fingerprint (Ala Touch ID)**: Buka Lock Screen, persetujuan dialog Admin macOS, dan otorisasi `sudo` Terminal menggunakan [`RidgeKey 1.1.1`](https://github.com/labrouss/RidgeKey) (`06CB:00DF`, aman berdampingan dengan Windows Hello).
 - **Modern Standby Sleep (`S0ix` Deep Idle)**: Residensi hemat daya `SLP_S0` & `PC10` mencapai ~99.6% melalui [`S0ixStandby 0.6.6`](https://github.com/labrouss/S0ixStandby) + `SSDT-DEEPIDLE.aml` + `DeepIdleInputWake.kext`.
 - **Wi-Fi Native, Bluetooth & AirDrop**: Menu Wi-Fi bawaan macOS, Bluetooth LE, dan AirDrop dua arah melalui `ForbiddenItlwm 0.7.0` + `IntelBluetoothFirmware 2.5.0` + `BTLEAdvFixup 0.9.8`.
 - **Kamera Internal UVC 1.50**: Berfungsi normal di FaceTime, Photo Booth, Zoom, dan browser menggunakan `RealtekUVCFix 0.1.3`.
@@ -80,7 +82,12 @@ Unduh dan instal **`WhateverXe-Graphics-0.4.6.pkg`** dari halaman rilis [b00t0x/
    ```
 3. Buka **System Settings → Sound → Input**, lalu pilih **Internal Microphone (TGLDmic)**.
 
-### 3. Pengaturan Daya (`pmset`) & Stabilitas Idle
+### 3. Aktifkan Sensor Fingerprint Synaptics (`RidgeKey`)
+1. Unduh dan instal **`RidgeKey-1.1.1.pkg`** (atau versi terbaru) dari halaman rilis [labrouss/RidgeKey](https://github.com/labrouss/RidgeKey/releases/latest).
+2. Buka aplikasi **RidgeKey** di `/Applications` → masuk ke menu **Fingerprints → Enroll…** dan daftarkan sidik jari (8 kali sentuhan).
+3. Untuk fitur buka **Lock Screen**, simpan password login di tab **Lock Screen** pada aplikasi RidgeKey, lalu izinkan **RidgeKey Agent** di **System Settings → Privacy & Security → Accessibility**. Fitur persetujuan pop-up **Admin Dialogs** dan **`sudo` Terminal** juga bisa diaktifkan langsung dari aplikasi.
+
+### 4. Pengaturan Daya (`pmset`) & Stabilitas Idle
 Nonaktifkan *display-only sleep* (`displaysleep 0`) agar tugas *background* macOS yang menahan sistem tetap bangun tidak mematikan panel layar eDP sendirian tanpa masuk ke mode sleep `S0ix` penuh, serta nonaktifkan *background GPU media indexing* (`mediaanalysisd` / `photoanalysisd`):
 ```bash
 sudo pmset -a displaysleep 0 hibernatemode 0 standby 0 autopoweroff 0 powernap 0 proximitywake 0 tcpkeepalive 0 womp 0
@@ -91,7 +98,7 @@ sudo launchctl disable user/$(id -u)/com.apple.photoanalysisd
 ```
 Saat meninggalkan laptop, cukup **tutup layar (lid)** atau klik **Apple Menu → Sleep** untuk masuk ke mode hemat daya `S0ix` penuh (~99.6% residensi). Kamu juga bisa mengecek statistik `S0ix` kapan saja menggunakan skrip `bash Tools/s0ix-status.sh`.
 
-### 4. Optimasi YouTube 1080p60 di Safari (Hardware H.264)
+### 5. Optimasi YouTube 1080p60 di Safari (Hardware H.264)
 Nonaktifkan dekoder VP9 berbasis CPU di Safari agar YouTube otomatis menyajikan codec `avc1` (H.264) yang diakselerasi penuh oleh hardware iGPU:
 ```bash
 SAFARI_PLIST="$HOME/Library/Containers/com.apple.Safari/Data/Library/Preferences/com.apple.Safari.plist"
@@ -100,7 +107,7 @@ defaults write "$SAFARI_PLIST" WebKitAlternateWebMPlayerEnabled -bool false
 defaults write "$SAFARI_PLIST" "WebKitPreferences.vp9DecoderEnabled" -bool false
 ```
 
-### 5. Sinkronisasi Jam Dual-Boot dengan Windows (Opsional)
+### 6. Sinkronisasi Jam Dual-Boot dengan Windows (Opsional)
 Jika menggunakan *dual-boot* dengan Windows, jalankan perintah ini satu kali di **Command Prompt Windows (Run as Administrator)** agar jam BIOS tidak selisih 7 jam saat berpindah OS:
 ```cmd
 reg add "HKLM\System\CurrentControlSet\Control\TimeZoneInformation" /v RealTimeIsUniversal /t REG_DWORD /d 1 /f
@@ -112,6 +119,6 @@ reg add "HKLM\System\CurrentControlSet\Control\TimeZoneInformation" /v RealTimeI
 
 - [Acidanthera](https://github.com/acidanthera) — OpenCore, Lilu, VirtualSMC, AppleALC, VoodooPS2, CpuTscSync, NVMeFix, RestrictEvents
 - [b00t0x](https://github.com/b00t0x) — WhateverXe, WhateverXe-Graphics, AMFIAnchor
-- [labrouss](https://github.com/labrouss) — S0ixStandby, TGLDmic, dan riset seri HP EliteBook G8 (`SSDT-TBT4`, `USBMap`)
+- [labrouss](https://github.com/labrouss) — S0ixStandby, TGLDmic, RidgeKey, dan riset seri HP EliteBook G8 (`SSDT-TBT4`, `USBMap`)
 - [VoodooI2C](https://github.com/VoodooI2C/VoodooI2C) — Dukungan Precision I2C Touchpad
 - [OpenIntelWireless](https://github.com/OpenIntelWireless) & kontributor komunitas — Stack Wi-Fi & Bluetooth Intel
