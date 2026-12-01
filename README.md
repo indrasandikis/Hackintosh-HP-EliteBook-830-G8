@@ -44,8 +44,8 @@ Masuk ke menu HP BIOS Setup (tekan `F10` saat menyalakan laptop) dan sesuaikan p
 
 1. **Security → Secure Boot Configuration**: **Disable** *Secure Boot*.
 2. **Advanced → Boot Options**: **Disable** *Fast Boot*.
-3. **Advanced → System Options**: **Enable** *Virtualization Technology (VTx)* dan *VTd*.
-4. **Advanced → Built-In Device Options**: Atur *Video Memory Size* ke **64 MB** (atau opsi tertinggi yang tersedia).
+3. **Advanced → System Options**: **Enable** *Virtualization Technology (VTx)*, dan **Disable** *VTd* *(wajib Disable: menyalakan `VTd` di BIOS HP mengaktifkan Pre-boot DMA Protection pada IOMMU iGPU sehingga akselerasi Metal terblokir dan VRAM turun jadi 7 MB)*.
+4. **Advanced → Built-In Device Options**: Atur *Video Memory Size* ke **64 MB**, **128 MB**, atau **256 MB** *(jangan pilih **512 MB** karena menggeser peta memori UEFI di bawah 4 GB dan memicu layar larangan `support.apple.com/mac/startup`)*.
 5. **Advanced → Port Options**: Atur *Thunderbolt Security Level* ke **PCIe and DisplayPort - No Security**.
 
 ---
