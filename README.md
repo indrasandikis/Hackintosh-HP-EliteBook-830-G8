@@ -1,0 +1,117 @@
+# HP EliteBook 830 G8 — OpenCore Hackintosh (macOS Sequoia)
+
+Konfigurasi EFI OpenCore dan panduan *post-install* untuk **HP EliteBook 830 G8** (Intel Generasi ke-11 Tiger Lake-LP) pada **macOS Sequoia 15.8.x**.
+
+---
+
+## Spesifikasi Hardware
+
+| Komponen | Detail / Model |
+| --- | --- |
+| **Laptop** | HP EliteBook 830 G8 |
+| **Prosesor (CPU)** | Intel Core i5-1145G7 (Tiger Lake-LP, 4 Core / 8 Thread, hingga 4.4 GHz) |
+| **Grafis (iGPU)** | Intel Iris Xe Graphics (`8086:9A49`, 80 EU, 1536 MB VRAM) |
+| **Layar** | 13.3" FHD IPS 1920×1080 @ 60 Hz (eDP) |
+| **Audio** | Realtek ALC285 (`layout-id = 21`) + Intel Smart Sound DSP (`8086:A0C8` 4-Mic PDM Array) |
+| **Wi-Fi & Bluetooth** | Intel Wi-Fi 6 AX201 CNVi (`8086:A0F0` / `8087:0026`) |
+| **Kamera (Webcam)** | HP HD Camera + IR (`04F2:B6BF`, Chicony UVC 1.50) |
+| **SSD NVMe** | KIOXIA KXG6AZNV256G 256 GB PCIe Gen3 x4 (TRIM Aktif) |
+| **Port** | 2× Thunderbolt 4 / USB4 Type-C, 2× USB-A 3.2 Gen 1, 1× HDMI 2.0, Jack Audio Kombo 3.5 mm |
+| **SMBIOS** | `MacBookPro16,2` |
+
+---
+
+## Fitur yang Berfungsi
+
+- **Akselerasi Grafis Penuh (Metal, OpenGL & OpenCL)**: QE/CI berjalan mulus menggunakan [`WhateverXe 0.8.7`](https://github.com/b00t0x/WhateverXe) + [`WhateverXe-Graphics 0.4.6`](https://github.com/b00t0x/WhateverXe-Graphics) + [`AMFIAnchor 0.1.2`](https://github.com/b00t0x/AMFIAnchor).
+- **Hardware Video Decoding (H.264 & HEVC)**: Pemutaran video 1080p60 lancar melalui `AppleIntelTGLGraphicsVADriver.bundle`.
+- **Speaker Internal & Jack Headset 3.5 mm**: Output stereo bersih tanpa duplikasi perangkat + *auto-switch* ke headphone/mic melalui `AppleALC` (`layout-id = 21`).
+- **Mikrofon Internal (4-Mic Array)**: Berfungsi jernih melalui [`TGLDmic 0.5.0`](https://github.com/labrouss/TGLDmic) (firmware Intel Smart Sound Technology SOF DSP + *plug-in* Core Audio HAL).
+- **Modern Standby Sleep (`S0ix` Deep Idle)**: Residensi hemat daya `SLP_S0` & `PC10` mencapai ~99.6% melalui [`S0ixStandby 0.6.6`](https://github.com/labrouss/S0ixStandby) + `SSDT-DEEPIDLE.aml` + `DeepIdleInputWake.kext`.
+- **Wi-Fi Native, Bluetooth & AirDrop**: Menu Wi-Fi bawaan macOS, Bluetooth LE, dan AirDrop dua arah melalui `ForbiddenItlwm 0.7.0` + `IntelBluetoothFirmware 2.5.0` + `BTLEAdvFixup 0.9.8`.
+- **Kamera Internal UVC 1.50**: Berfungsi normal di FaceTime, Photo Booth, Zoom, dan browser menggunakan `RealtekUVCFix 0.1.3`.
+- **Thunderbolt 4 / USB4 Type-C (Kedua Port)**: Mendukung *hot-plug* & *cold-plug* PCIe tunneling (termasuk adaptor LAN 2.5G/10G & dock) serta USB3/USB2 melalui `SSDT-TBT4.aml` + `USBMap.kext`.
+- **Manajemen Daya & Suhu CPU**: Dikonfigurasi menggunakan `CPUFriendDataProvider.kext` (*idle floor* `400 MHz`, profil EPP seimbang) + `CpuTscSync 1.1.2`.
+- **Keyboard, Tombol Brightness, Trackpad Presisi & Indikator Baterai**: Seluruh gestur *multi-touch* macOS (`VoodooI2C` + `VoodooPS2`) dan pembacaan persentase/siklus baterai akurat (`ECEnabler` + `SMCBatteryManager`).
+
+---
+
+## Pengaturan BIOS
+
+Masuk ke menu HP BIOS Setup (tekan `F10` saat menyalakan laptop) dan sesuaikan pengaturan berikut:
+
+1. **Security → Secure Boot Configuration**: **Disable** *Secure Boot*.
+2. **Advanced → Boot Options**: **Disable** *Fast Boot*.
+3. **Advanced → System Options**: **Enable** *Virtualization Technology (VTx)* dan *VTd*.
+4. **Advanced → Built-In Device Options**: Atur *Video Memory Size* ke **64 MB** (atau opsi tertinggi yang tersedia).
+5. **Advanced → Port Options**: Atur *Thunderbolt Security Level* ke **PCIe and DisplayPort - No Security**.
+
+---
+
+## Penting Sebelum Booting: Generate SMBIOS Sendiri!
+
+Seluruh nomor seri pribadi pada bagian `PlatformInfo -> Generic` di `EFI/OC/config.plist` sudah dikosongkan menggunakan *placeholder*. Sebelum login ke iCloud / Apple ID, buat serial unik untuk model **`MacBookPro16,2`** menggunakan [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) atau [OCAuxiliaryTools](https://github.com/ic005k/OCAuxiliaryTools):
+
+- `MLB` (*Board Serial*)
+- `SystemSerialNumber` (*Serial Number*)
+- `SystemUUID` (*SmUUID*)
+- `ROM` (*6-byte MAC Address*)
+
+> **Catatan:** Biarkan nilai `csr-active-config` tetap `03080000` (`0x803`) karena diperlukan agar paket `WhateverXe-Graphics` di `/Library/GPUBundles` dapat dimuat ke AuxKC.
+
+---
+
+## Langkah Post-Install (Wajib Setelah Instalasi macOS)
+
+### 1. Instal Akselerasi Grafis Intel Iris Xe (`WhateverXe-Graphics`)
+Unduh dan instal **`WhateverXe-Graphics-0.4.6.pkg`** dari halaman rilis [b00t0x/WhateverXe-Graphics](https://github.com/b00t0x/WhateverXe-Graphics/releases), kemudian **Restart** laptop.
+
+### 2. Instal Plug-in Mikrofon Internal (`TGLDmic`)
+1. Unduh dan instal **`TGLDmic-0.5.0.pkg`** dari rilis [labrouss/TGLDmic](https://github.com/labrouss/TGLDmic/releases/tag/v0.5.0).
+2. Pasang skrip *boot-check* yang disertakan di folder `Tools/` agar `coreaudiod` selalu mendeteksi `TGLDmic.driver` secara otomatis setelah inisialisasi DSP 10 detik saat *cold boot* di macOS Sequoia:
+   ```bash
+   sudo cp Tools/tgldmic-bootcheck.sh /Library/Audio/Plug-Ins/HAL/tgldmic-bootcheck.sh
+   sudo chown root:wheel /Library/Audio/Plug-Ins/HAL/tgldmic-bootcheck.sh
+   sudo chmod 755 /Library/Audio/Plug-Ins/HAL/tgldmic-bootcheck.sh
+   sudo cp Tools/com.labrouss.tgldmic.bootcheck.plist /Library/LaunchDaemons/com.labrouss.tgldmic.bootcheck.plist
+   sudo chown root:wheel /Library/LaunchDaemons/com.labrouss.tgldmic.bootcheck.plist
+   sudo chmod 644 /Library/LaunchDaemons/com.labrouss.tgldmic.bootcheck.plist
+   sudo launchctl bootstrap system /Library/LaunchDaemons/com.labrouss.tgldmic.bootcheck.plist
+   ```
+3. Buka **System Settings → Sound → Input**, lalu pilih **Internal Microphone (TGLDmic)**.
+
+### 3. Pengaturan Daya (`pmset`) & Stabilitas Idle
+Nonaktifkan *display-only sleep* (`displaysleep 0`) agar tugas *background* macOS yang menahan sistem tetap bangun tidak mematikan panel layar eDP sendirian tanpa masuk ke mode sleep `S0ix` penuh, serta nonaktifkan *background GPU media indexing* (`mediaanalysisd` / `photoanalysisd`):
+```bash
+sudo pmset -a displaysleep 0 hibernatemode 0 standby 0 autopoweroff 0 powernap 0 proximitywake 0 tcpkeepalive 0 womp 0
+sudo pmset -c sleep 0
+sudo pmset -b sleep 15
+sudo launchctl disable user/$(id -u)/com.apple.mediaanalysisd
+sudo launchctl disable user/$(id -u)/com.apple.photoanalysisd
+```
+Saat meninggalkan laptop, cukup **tutup layar (lid)** atau klik **Apple Menu → Sleep** untuk masuk ke mode hemat daya `S0ix` penuh (~99.6% residensi). Kamu juga bisa mengecek statistik `S0ix` kapan saja menggunakan skrip `bash Tools/s0ix-status.sh`.
+
+### 4. Optimasi YouTube 1080p60 di Safari (Hardware H.264)
+Nonaktifkan dekoder VP9 berbasis CPU di Safari agar YouTube otomatis menyajikan codec `avc1` (H.264) yang diakselerasi penuh oleh hardware iGPU:
+```bash
+SAFARI_PLIST="$HOME/Library/Containers/com.apple.Safari/Data/Library/Preferences/com.apple.Safari.plist"
+defaults write "$SAFARI_PLIST" WebKitVP9DecoderEnabled -bool false
+defaults write "$SAFARI_PLIST" WebKitAlternateWebMPlayerEnabled -bool false
+defaults write "$SAFARI_PLIST" "WebKitPreferences.vp9DecoderEnabled" -bool false
+```
+
+### 5. Sinkronisasi Jam Dual-Boot dengan Windows (Opsional)
+Jika menggunakan *dual-boot* dengan Windows, jalankan perintah ini satu kali di **Command Prompt Windows (Run as Administrator)** agar jam BIOS tidak selisih 7 jam saat berpindah OS:
+```cmd
+reg add "HKLM\System\CurrentControlSet\Control\TimeZoneInformation" /v RealTimeIsUniversal /t REG_DWORD /d 1 /f
+```
+
+---
+
+## Kredit & Terima Kasih
+
+- [Acidanthera](https://github.com/acidanthera) — OpenCore, Lilu, VirtualSMC, AppleALC, VoodooPS2, CpuTscSync, NVMeFix, RestrictEvents
+- [b00t0x](https://github.com/b00t0x) — WhateverXe, WhateverXe-Graphics, AMFIAnchor
+- [labrouss](https://github.com/labrouss) — S0ixStandby, TGLDmic, dan riset seri HP EliteBook G8 (`SSDT-TBT4`, `USBMap`)
+- [VoodooI2C](https://github.com/VoodooI2C/VoodooI2C) — Dukungan Precision I2C Touchpad
+- [OpenIntelWireless](https://github.com/OpenIntelWireless) & kontributor komunitas — Stack Wi-Fi & Bluetooth Intel
