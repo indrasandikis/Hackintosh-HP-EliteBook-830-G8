@@ -695,7 +695,7 @@
                     <key>BundlePath</key>
                     <string>BTLEAdvFixup.kext</string>
                     <key>Comment</key>
-                    <string>V0.9.8</string>
+                    <string>V0.9.9</string>
                     <key>Enabled</key>
                     <true/>
                     <key>ExecutablePath</key>
@@ -713,7 +713,7 @@
                     <key>BundlePath</key>
                     <string>ForbiddenItlwm.kext</string>
                     <key>Comment</key>
-                    <string>V0.7.0</string>
+                    <string>V0.7.0-beta.1</string>
                     <key>Enabled</key>
                     <true/>
                     <key>ExecutablePath</key>
@@ -965,7 +965,7 @@
                     <key>BundlePath</key>
                     <string>S0ixStandby.kext</string>
                     <key>Comment</key>
-                    <string>V0.6.6 - Modern Standby S0ix for Tiger Lake</string>
+                    <string>V0.6.7 - Modern Standby S0ix for Tiger Lake</string>
                     <key>Enabled</key>
                     <true/>
                     <key>ExecutablePath</key>
@@ -1228,7 +1228,7 @@
                     <key>bluetoothInternalControllerInfo</key>
                     <data>AAAAAAAAAAAAAAAAAAA=</data>
                     <key>boot-args</key>
-                    <string>-no_compat_check -allow3d -disablegfxfirmware -igfxdvmt -btleadv -btleadvnodupfilter itlawdlsched=1 -itlawdlmultipeer -nodisplaysleepDC6 -s0ixd3 -s0ixishpm -s0ixacnortc -diwnotp -tgldmic</string>
+                    <string>-no_compat_check -allow3d -disablegfxfirmware -igfxdvmt -btleadv -btleadvnodupfilter -itlwmwpa3 -nodisplaysleepDC6 -s0ixd3 -s0ixishpm -s0ixacnortc -diwnotp -tgldmic</string>
                     <key>csr-active-config</key>
                     <data>AwgAAA==</data>
                     <key>prev-lang:kbd</key>

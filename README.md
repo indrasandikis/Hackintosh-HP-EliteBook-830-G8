@@ -29,8 +29,8 @@ Konfigurasi EFI OpenCore dan panduan *post-install* untuk **HP EliteBook 830 G8*
 - **Speaker Internal & Jack Headset 3.5 mm**: Output stereo bersih tanpa duplikasi perangkat + *auto-switch* ke headphone/mic melalui `AppleALC` (`layout-id = 21`).
 - **Mikrofon Internal (4-Mic Array)**: Berfungsi jernih melalui [`TGLDmic 0.5.0`](https://github.com/labrouss/TGLDmic) (firmware Intel Smart Sound Technology SOF DSP + *plug-in* Core Audio HAL).
 - **Sensor Fingerprint (Ala Touch ID)**: Buka Lock Screen, persetujuan dialog Admin macOS, dan otorisasi `sudo` Terminal menggunakan [`RidgeKey 1.1.1`](https://github.com/labrouss/RidgeKey) (`06CB:00DF`, aman berdampingan dengan Windows Hello).
-- **Modern Standby Sleep (`S0ix` Deep Idle)**: Residensi hemat daya `SLP_S0` & `PC10` mencapai ~99.6% melalui [`S0ixStandby 0.6.6`](https://github.com/labrouss/S0ixStandby) + `SSDT-DEEPIDLE.aml` + `DeepIdleInputWake.kext`.
-- **Wi-Fi Native, Bluetooth & AirDrop**: Menu Wi-Fi bawaan macOS, Bluetooth LE, dan AirDrop dua arah melalui `ForbiddenItlwm 0.7.0` + `IntelBluetoothFirmware 2.5.0` + `BTLEAdvFixup 0.9.8`.
+- **Modern Standby Sleep (`S0ix` Deep Idle)**: Residensi hemat daya `SLP_S0` & `PC10` mencapai ~99.6% melalui [`S0ixStandby 0.6.7`](https://github.com/labrouss/S0ixStandby) + `SSDT-DEEPIDLE.aml` + `DeepIdleInputWake.kext`.
+- **Wi-Fi Native, Bluetooth & AirDrop**: Menu Wi-Fi bawaan macOS (mendukung WPA3 & deteksi Hotspot iPhone), Bluetooth LE, dan AirDrop dua arah melalui [`ForbiddenItlwm 0.7.0-beta.1`](https://github.com/retropineaple/ForbiddenItlwm) + `IntelBluetoothFirmware 2.5.0` + `BTLEAdvFixup 0.9.9`.
 - **Kamera Internal UVC 1.50**: Berfungsi normal di FaceTime, Photo Booth, Zoom, dan browser menggunakan `RealtekUVCFix 0.1.3`.
 - **Thunderbolt 4 / USB4 Type-C (Kedua Port)**: Mendukung *hot-plug* & *cold-plug* PCIe tunneling (termasuk adaptor LAN 2.5G/10G & dock) serta USB3/USB2 melalui `SSDT-TBT4.aml` + `USBMap.kext`.
 - **Manajemen Daya & Suhu CPU**: Dikonfigurasi menggunakan `CPUFriendDataProvider.kext` (*idle floor* `400 MHz`, profil EPP seimbang) + `CpuTscSync 1.1.2`.
