@@ -84,8 +84,18 @@ Unduh dan instal **`WhateverXe-Graphics-0.4.6.pkg`** dari halaman rilis [b00t0x/
 
 ### 3. Aktifkan Sensor Fingerprint Synaptics (`RidgeKey`)
 1. Unduh dan instal **`RidgeKey-1.1.1.pkg`** (atau versi terbaru) dari halaman rilis [labrouss/RidgeKey](https://github.com/labrouss/RidgeKey/releases/latest).
-2. Buka aplikasi **RidgeKey** di `/Applications` → masuk ke menu **Fingerprints → Enroll…** dan daftarkan sidik jari (8 kali sentuhan).
-3. Untuk fitur buka **Lock Screen**, simpan password login di tab **Lock Screen** pada aplikasi RidgeKey, lalu izinkan **RidgeKey Agent** di **System Settings → Privacy & Security → Accessibility**. Fitur persetujuan pop-up **Admin Dialogs** dan **`sudo` Terminal** juga bisa diaktifkan langsung dari aplikasi.
+2. Pasang skrip *auto-recovery* `ridgekey-bootcheck` di folder `Tools/` untuk mencegah balapan waktu (*race condition*) inisialisasi USB `06CB:00DF` saat *cold boot*:
+   ```bash
+   sudo cp Tools/ridgekey-bootcheck.sh /usr/local/ridgekey/bin/ridgekey-bootcheck.sh
+   sudo chown root:wheel /usr/local/ridgekey/bin/ridgekey-bootcheck.sh
+   sudo chmod 755 /usr/local/ridgekey/bin/ridgekey-bootcheck.sh
+   sudo cp Tools/io.github.labrouss.ridgekey.bootcheck.plist /Library/LaunchDaemons/io.github.labrouss.ridgekey.bootcheck.plist
+   sudo chown root:wheel /Library/LaunchDaemons/io.github.labrouss.ridgekey.bootcheck.plist
+   sudo chmod 644 /Library/LaunchDaemons/io.github.labrouss.ridgekey.bootcheck.plist
+   sudo launchctl bootstrap system /Library/LaunchDaemons/io.github.labrouss.ridgekey.bootcheck.plist
+   ```
+3. Buka aplikasi **RidgeKey** di `/Applications` → masuk ke menu **Fingerprints → Enroll…** dan daftarkan sidik jari (8 kali sentuhan).
+4. Untuk fitur buka **Lock Screen**, simpan password login di tab **Lock Screen** pada aplikasi RidgeKey, lalu izinkan **RidgeKey Agent** di **System Settings → Privacy & Security → Accessibility**. Fitur persetujuan pop-up **Admin Dialogs** dan **`sudo` Terminal** juga bisa diaktifkan langsung dari aplikasi.
 
 ### 4. Pengaturan Daya (`pmset`) & Stabilitas Idle
 Nonaktifkan *display-only sleep* (`displaysleep 0`) agar tugas *background* macOS yang menahan sistem tetap bangun tidak mematikan panel layar eDP sendirian tanpa masuk ke mode sleep `S0ix` penuh, serta nonaktifkan *background GPU media indexing* (`mediaanalysisd` / `photoanalysisd`):
