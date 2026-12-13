@@ -336,7 +336,7 @@ def check_kexts_screen(stdscr, kext_dir: str):
 
 
 def run_updates(stdscr, kdir: Path, updates):
-    backup_dir = Path.home() / f"EFI-Backup-Kexts-{datetime.datetime.now().strftime('%Y%m%d-%H%M%S')}"
+    backup_dir = Path.home() / "EFI-Backups" / f"Kexts-{datetime.datetime.now().strftime('%Y%m%d-%H%M%S')}"
     backup_dir.mkdir(parents=True, exist_ok=True)
     updated_count = 0
 

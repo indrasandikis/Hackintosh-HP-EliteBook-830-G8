@@ -10,7 +10,7 @@ set -u
 autoload -Uz is-at-least
 
 KEXT_DIR="${KEXT_DIR:-/Volumes/EFI-MAC/EFI/OC/Kexts}"
-BACKUP_ROOT="$HOME/EFI-Backup-Kexts-$(date +%Y%m%d-%H%M%S)"
+BACKUP_ROOT="$HOME/EFI-Backups/Kexts-$(date +%Y%m%d-%H%M%S)"
 MODE="prompt"
 
 for arg in "$@"; do
