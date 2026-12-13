@@ -737,7 +737,7 @@
 				<key>Comment</key>
 				<string>V0.9.9</string>
 				<key>Enabled</key>
-				<true/>
+				<false/>
 				<key>ExecutablePath</key>
 				<string>Contents/MacOS/BTLEAdvFixup</string>
 				<key>MaxKernel</key>
@@ -1267,7 +1267,7 @@
 				AAAAAAAAAAAAAAAAAAA=
 				</data>
 				<key>boot-args</key>
-				<string>-no_compat_check -allow3d -disablegfxfirmware -igfxdvmt -btleadv -btleadvnodupfilter -itlwmwpa3 -nodisplaysleepDC6 -s0ixd3 -s0ixacnortc -diwnotp -tgldmic -wex-tgl-s0-csb-resync</string>
+				<string>-no_compat_check -allow3d -disablegfxfirmware -igfxdvmt -itlwmwpa3 -nodisplaysleepDC6 -s0ixd3 -s0ixacnortc -tgldmic -wex-tgl-s0-csb-resync -s0ixishpm s0ixishdelay=240 -s0ixhdapm s0ixhdapg=0 itlwm_he=1 -itlawdloff</string>
 				<key>csr-active-config</key>
 				<data>
 				AwgAAA==
