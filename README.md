@@ -30,7 +30,7 @@ Konfigurasi EFI OpenCore dan panduan *post-install* untuk **HP EliteBook 830 G8*
 - **Mikrofon Internal (4-Mic Array)**: Berfungsi jernih melalui [`TGLDmic 0.5.0`](https://github.com/labrouss/TGLDmic) (firmware Intel Smart Sound Technology SOF DSP + *plug-in* Core Audio HAL).
 - **Sensor Fingerprint (Ala Touch ID)**: Buka Lock Screen, persetujuan dialog Admin macOS, dan otorisasi `sudo` Terminal menggunakan [`RidgeKey 1.1.1`](https://github.com/labrouss/RidgeKey) (`06CB:00DF`, aman berdampingan dengan Windows Hello).
 - **Modern Standby Sleep (`S0ix` Deep Idle)**: Residensi hemat daya `PC10` & `SLP_S0` mencapai ~98–99% melalui [`S0ixStandby 0.10.14`](https://github.com/labrouss/S0ixStandby) (`-s0ixd3 -s0ixishpm s0ixishdelay=240 -s0ixhdapm s0ixhdapg=0 -s0ixacnortc`) + `SSDT-DEEPIDLE.aml` (bangun menggunakan tombol Power).
-- **Wi-Fi Native, Bluetooth & AirDrop**: Menu Wi-Fi bawaan macOS (mendukung WPA3 & deteksi Hotspot iPhone), Bluetooth LE, dan AirDrop dua arah melalui [`ForbiddenItlwm 0.7.0-beta.4`](https://github.com/retropineaple/ForbiddenItlwm) + `IntelBluetoothFirmware 2.5.0` + `BTLEAdvFixup 0.9.13`.
+- **Wi-Fi Native & Bluetooth**: Menu Wi-Fi bawaan macOS (mendukung WPA3 & deteksi Hotspot iPhone) dan Bluetooth LE melalui [`ForbiddenItlwm 0.7.0-beta.4`](https://github.com/retropineaple/ForbiddenItlwm) + `IntelBluetoothFirmware 2.5.0` + `BlueToolFixup 2.7.3`.
 - **Kamera Internal UVC 1.50**: Berfungsi normal di FaceTime, Photo Booth, Zoom, dan browser menggunakan `RealtekUVCFix 0.1.3`.
 - **Thunderbolt 4 / USB4 Type-C (Kedua Port)**: Mendukung *hot-plug* & *cold-plug* PCIe tunneling (termasuk adaptor LAN 2.5G/10G & dock) serta USB3/USB2 melalui `SSDT-TBT4.aml` + `USBMap.kext`.
 - **Manajemen Daya & Suhu CPU**: Dikonfigurasi menggunakan `CPUFriendDataProvider.kext` (*idle floor* `400 MHz`, profil EPP seimbang) + `CpuTscSync 1.1.2`.
@@ -98,13 +98,11 @@ Unduh dan instal **`WhateverXe-Graphics-0.4.6.pkg`** dari halaman rilis [b00t0x/
 4. Untuk fitur buka **Lock Screen**, simpan password login di tab **Lock Screen** pada aplikasi RidgeKey, lalu izinkan **RidgeKey Agent** di **System Settings → Privacy & Security → Accessibility**. Fitur persetujuan pop-up **Admin Dialogs** dan **`sudo` Terminal** juga bisa diaktifkan langsung dari aplikasi.
 
 ### 4. Pengaturan Daya (`pmset`) & Stabilitas Idle
-Nonaktifkan *display-only sleep* (`displaysleep 0`) agar tugas *background* macOS yang menahan sistem tetap bangun tidak mematikan panel layar eDP sendirian tanpa masuk ke mode sleep `S0ix` penuh, serta nonaktifkan *background GPU media indexing* (`mediaanalysisd` / `photoanalysisd`):
+Nonaktifkan *display-only sleep* (`displaysleep 0`) agar tugas *background* macOS yang menahan sistem tetap bangun tidak mematikan panel layar eDP sendirian tanpa masuk ke mode sleep `S0ix` penuh:
 ```bash
 sudo pmset -a displaysleep 0 hibernatemode 0 standby 0 autopoweroff 0 powernap 0 proximitywake 0 tcpkeepalive 0 womp 0
 sudo pmset -c sleep 0
 sudo pmset -b sleep 15
-sudo launchctl disable user/$(id -u)/com.apple.mediaanalysisd
-sudo launchctl disable user/$(id -u)/com.apple.photoanalysisd
 ```
 Saat meninggalkan laptop, cukup **tutup layar (lid)** atau klik **Apple Menu → Sleep** untuk masuk ke mode hemat daya `S0ix` penuh (~99.6% residensi). Kamu juga bisa mengecek statistik `S0ix` kapan saja menggunakan skrip `bash Tools/s0ix-status.sh`.
 
