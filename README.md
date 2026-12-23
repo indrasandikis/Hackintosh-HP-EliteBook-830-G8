@@ -1,6 +1,6 @@
 # HP EliteBook 830 G8 — OpenCore Hackintosh (macOS Sequoia)
 
-Konfigurasi EFI OpenCore dan panduan *post-install* untuk **HP EliteBook 830 G8** (Intel Generasi ke-11 Tiger Lake-LP) pada **macOS Sequoia 15.8.x**.
+Konfigurasi EFI **OpenCore 1.0.8** dan panduan *post-install* untuk **HP EliteBook 830 G8** (Intel Generasi ke-11 Tiger Lake-LP) pada **macOS Sequoia 15.8.3**.
 
 ---
 
@@ -35,6 +35,14 @@ Konfigurasi EFI OpenCore dan panduan *post-install* untuk **HP EliteBook 830 G8*
 - **Thunderbolt 4 / USB4 Type-C (Kedua Port)**: Mendukung *hot-plug* & *cold-plug* PCIe tunneling (termasuk adaptor LAN 2.5G/10G & dock) serta USB3/USB2 melalui `SSDT-TBT4.aml` + `USBMap.kext`.
 - **Manajemen Daya & Suhu CPU**: Dikonfigurasi menggunakan `CPUFriendDataProvider.kext` (*idle floor* `400 MHz`, profil EPP seimbang) + `CpuTscSync 1.1.2`.
 - **Keyboard, Tombol Brightness, Trackpad Presisi & Indikator Baterai**: Seluruh gestur *multi-touch* macOS (`VoodooI2C` + `VoodooPS2`) dan pembacaan persentase/siklus baterai akurat (`ECEnabler` + `SMCBatteryManager`).
+
+---
+
+## Keterbatasan (*Known Issues*)
+
+- **Display Output via USB-C (DP Alt Mode)**: Output HDMI/DisplayPort melalui port USB-C Type-C belum didukung oleh driver framebuffer Tiger Lake di macOS (gunakan port **HDMI bawaan** laptop untuk monitor eksternal).
+- **Hardware Decoding VP9 & AV1**: `AppleIntelTGLGraphics` di `VideoToolbox` hanya mendukung akselerasi hardware **H.264** dan **HEVC**. Di Safari, YouTube otomatis berjalan di H.264 (maks 1080p); untuk resolusi 1440p/4K gunakan browser berbasis Chromium atau Firefox (decoding via CPU).
+- **AirDrop**: Dinonaktifkan (`BTLEAdvFixup` & `-itlawdloff` dilepas) demi menjaga kecepatan maksimal Wi-Fi dan kestabilan audio Bluetooth.
 
 ---
 
