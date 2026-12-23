@@ -24,12 +24,12 @@ Konfigurasi EFI OpenCore dan panduan *post-install* untuk **HP EliteBook 830 G8*
 
 ## Fitur yang Berfungsi
 
-- **Akselerasi Grafis Penuh (Metal 2, OpenGL & OpenCL)**: QE/CI berjalan mulus menggunakan [`WhateverXe 0.8.7`](https://github.com/labrouss/WhateverXe/tree/tgl-s0-csb-0.8.7) (build `tgl-s0-csb-0.8.7` dengan `-wex-tgl-s0-csb-resync` untuk wake Tiger Lake) + [`WhateverXe-Graphics 0.4.6`](https://github.com/b00t0x/WhateverXe-Graphics) + [`AMFIAnchor 0.1.2`](https://github.com/b00t0x/AMFIAnchor).
+- **Akselerasi Grafis Penuh (Metal 2, OpenGL & OpenCL)**: QE/CI berjalan mulus menggunakan [`XePlus 0.0.5`](https://github.com/tsuchinaka/XePlus) (fork `WhateverXe` dengan `-wex-tgl-edp-keep` untuk transisi eDP saat boot dan manajemen daya/fence Tiger Lake) + [`WhateverXe-Graphics 0.4.6`](https://github.com/b00t0x/WhateverXe-Graphics) + [`AMFIAnchor 0.1.2`](https://github.com/b00t0x/AMFIAnchor).
 - **Hardware Video Decoding (H.264 & HEVC)**: Pemutaran video 1080p60 lancar melalui `AppleIntelTGLGraphicsVADriver.bundle`.
 - **Speaker Internal & Jack Headset 3.5 mm**: Output stereo bersih tanpa duplikasi perangkat + *auto-switch* ke headphone/mic melalui `AppleALC` (`layout-id = 21`).
 - **Mikrofon Internal (4-Mic Array)**: Berfungsi jernih melalui [`TGLDmic 0.5.0`](https://github.com/labrouss/TGLDmic) (firmware Intel Smart Sound Technology SOF DSP + *plug-in* Core Audio HAL).
 - **Sensor Fingerprint (Ala Touch ID)**: Buka Lock Screen, persetujuan dialog Admin macOS, dan otorisasi `sudo` Terminal menggunakan [`RidgeKey 1.1.1`](https://github.com/labrouss/RidgeKey) (`06CB:00DF`, aman berdampingan dengan Windows Hello).
-- **Modern Standby Sleep (`S0ix` Deep Idle)**: Residensi hemat daya `PC10` & `SLP_S0` mencapai ~98–99% melalui [`S0ixStandby 0.6.7`](https://github.com/labrouss/S0ixStandby) (`-s0ixd3 -s0ixishpm s0ixishdelay=240 -s0ixhdapm s0ixhdapg=0 -s0ixacnortc`) + `SSDT-DEEPIDLE.aml` (bangun menggunakan tombol Power).
+- **Modern Standby Sleep (`S0ix` Deep Idle)**: Residensi hemat daya `PC10` & `SLP_S0` mencapai ~98–99% melalui [`S0ixStandby 0.10.14`](https://github.com/labrouss/S0ixStandby) (`-s0ixd3 -s0ixishpm s0ixishdelay=240 -s0ixhdapm s0ixhdapg=0 -s0ixacnortc`) + `SSDT-DEEPIDLE.aml` (bangun menggunakan tombol Power).
 - **Wi-Fi Native, Bluetooth & AirDrop**: Menu Wi-Fi bawaan macOS (mendukung WPA3 & deteksi Hotspot iPhone), Bluetooth LE, dan AirDrop dua arah melalui [`ForbiddenItlwm 0.7.0-beta.4`](https://github.com/retropineaple/ForbiddenItlwm) + `IntelBluetoothFirmware 2.5.0` + `BTLEAdvFixup 0.9.13`.
 - **Kamera Internal UVC 1.50**: Berfungsi normal di FaceTime, Photo Booth, Zoom, dan browser menggunakan `RealtekUVCFix 0.1.3`.
 - **Thunderbolt 4 / USB4 Type-C (Kedua Port)**: Mendukung *hot-plug* & *cold-plug* PCIe tunneling (termasuk adaptor LAN 2.5G/10G & dock) serta USB3/USB2 melalui `SSDT-TBT4.aml` + `USBMap.kext`.
@@ -132,6 +132,7 @@ Gunakan **`Tools/KextUpdater.command`** (atau jalankan `python3 Tools/kext-updat
 
 - [Acidanthera](https://github.com/acidanthera) — OpenCore, Lilu, VirtualSMC, AppleALC, VoodooPS2, CpuTscSync, NVMeFix, RestrictEvents
 - [b00t0x](https://github.com/b00t0x) — WhateverXe, WhateverXe-Graphics, AMFIAnchor
+- [tsuchinaka](https://github.com/tsuchinaka) — XePlus (fork WhateverXe)
 - [labrouss](https://github.com/labrouss) — S0ixStandby, TGLDmic, RidgeKey, dan riset seri HP EliteBook G8 (`SSDT-TBT4`, `USBMap`)
 - [VoodooI2C](https://github.com/VoodooI2C/VoodooI2C) — Dukungan Precision I2C Touchpad
 - [OpenIntelWireless](https://github.com/OpenIntelWireless) & kontributor komunitas — Stack Wi-Fi & Bluetooth Intel
